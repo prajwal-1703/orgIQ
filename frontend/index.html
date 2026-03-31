@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OrgIQ - Workforce Intelligence</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Elegant Authentication Gate -->
+<div id="loginGate" class="glass-overlay">
+    <div class="login-box">
+        <div class="login-logo">OrgIQ</div>
+        <h2>Secure Intelligence</h2>
+        <p>Access the workforce analytics platform</p>
+        
+        <div class="login-form">
+            <input type="email" id="email" placeholder="Admin Email" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <div id="loginError" class="error-msg"></div>
+            <button onclick="login()">Sign In</button>
+        </div>
+    </div>
+</div>
+
+<nav>
+    <div class="logo">OrgIQ</div>
+    <ul>
+        <li class="active" onclick="switchTab('dashboard')">Dashboard</li>
+        <li onclick="switchTab('orgchart')">Live Org Chart</li>
+        <li onclick="switchTab('attrition')">Attrition Risk</li>
+    </ul>
+    <div id="userEmail" class="user-profile">...</div>
+</nav>
+
+<main>
+    <div id="dashboard" class="tab-content active">
+        <header>
+            <h1>Workforce Health Metrics</h1>
+            <p>Real-time analytics across your organization.</p>
+        </header>
+
+        <div class="widgets">
+            <div class="widget glass">
+                <h3>Headcount by Department</h3>
+                <canvas id="headcountChart"></canvas>
+            </div>
+            <div class="widget glass">
+                <h3>Leave Utilisation</h3>
+                <canvas id="leaveChart"></canvas>
+            </div>
+            <div class="widget glass">
+                <h3>Recruitment Funnel</h3>
+                <canvas id="funnelChart"></canvas>
+            </div>
+            <div class="widget glass">
+                <h3>Risk vs Tenure</h3>
+                <canvas id="riskChart"></canvas>
+            </div>
+            <div class="widget glass full-width">
+                <h3>☁️ CloudWatch: System Health & Performance</h3>
+                <div class="health-metrics">
+                    <div class="health-item">
+                        <label>API Gateway Requests</label>
+                        <span id="apiRequestCount">--</span>
+                    </div>
+                    <div class="health-item">
+                        <label>Lambda Success Rate</label>
+                        <span id="lambdaHealth" class="status-up">--</span>
+                    </div>
+                    <div class="health-item">
+                        <label>Database Latency</label>
+                        <span id="dbLatency">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="orgchart" class="tab-content" style="display: none;">
+        <header>
+            <h1>Live Organogram</h1>
+            <p>Interactive structural view powered by live employee data. <strong>Scroll to explore. Click any manager to view their direct reports.</strong></p>
+        </header>
+        <div class="widget glass">
+            <div id="tree"></div>
+        </div>
+    </div>
+
+    <div id="attrition" class="tab-content" style="display: none;">
+        <header>
+            <h1>Attrition Risk Scoring</h1>
+            <p>Predictive analysis based on performance, tenure, and leave patterns.</p>
+            <small>Formula: Risk Score = 0.4(100-Perf) + 0.3(LeaveVariance) + 0.3(TenureRisk)</small>
+        </header>
+        <div class="widget glass">
+            <table id="attritionTable">
+                <thead>
+                    <tr>
+                        <th onclick="sortTable('name')">Employee Name ⇕</th>
+                        <th onclick="sortTable('dept')">Department ⇕</th>
+                        <th onclick="sortTable('score')">Risk Score ⇕</th>
+                        <th onclick="sortTable('perf')">Performance</th>
+                        <th onclick="sortTable('leave')">Leave Days</th>
+                        <th onclick="sortTable('tenure')">Tenure (Mo)</th>
+                    </tr>
+                </thead>
+                <tbody id="attritionBody">
+                    <!-- Populated via JS -->
+                </tbody>
+            </table>
+            <!-- Pagination Controls -->
+            <div class="pagination">
+                <button onclick="changePage(-1)">Previous</button>
+                <span id="pageInfo">Page 1 of 1</span>
+                <button onclick="changePage(1)">Next</button>
+            </div>
+        </div>
+        
+        <!-- Deliverable Document: Risk Analysis Formula -->
+        <div class="formula-info glass-muted">
+            <h4>🧠 Attrition Risk Analysis Methodology</h4>
+            <p>Score =  <strong>(0.4 × Performance Factor) + (0.3 × Leave Variance) + (0.3 × Tenure Risk)</strong></p>
+            <ul>
+                <li><strong>Performance Factor:</strong> (100 - Performance Score)</li>
+                <li><strong>Leave Variance:</strong> If Leave Taken > (Leave Quota / 2), score increases</li>
+                <li><strong>Tenure Risk:</strong> Higher risk for employees in their first 6 months and after 3 years</li>
+            </ul>
+        </div>
+    </div>
+</main>
+
+<!-- Drill-down Modal -->
+<div id="drilldownModal" class="modal-overlay">
+    <div class="modal-box glass">
+        <div class="modal-header">
+            <h3 id="modalTitle">Employee List</h3>
+            <button onclick="closeModal()">×</button>
+        </div>
+        <div class="modal-body">
+            <table class="simple-table">
+                <thead>
+                    <tr><th>Name</th><th>Role</th><th>Dept</th></tr>
+                </thead>
+                <tbody id="modalList"></tbody>
+            </table>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-primary" onclick="closeModal()">Close List</button>
+        </div>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
